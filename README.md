@@ -20,18 +20,13 @@
 | 第7回 | 予習 | 仮説検証サイクル（動画あり） | [開く](https://brightwaltz.github.io/DataProcessing/w07-preview.html) |
 | 第7回 | 復習 | 仮説検証サイクル（動画あり） | [開く](https://brightwaltz.github.io/DataProcessing/w07-review.html) |
 | 第8回 | 予習 | データ分析の方法（動画あり） | [開く](https://brightwaltz.github.io/DataProcessing/w08-preview.html) |
+| 第8回 | 復習 | データ分析の方法（動画あり） | [開く](https://brightwaltz.github.io/DataProcessing/w08-review.html) |
 
 ## 授業とは別の教材
 
 | 種類 | 内容 | 開く |
 |---|---|---|
 | オンデマンド教材 | Excel 操作の基礎と応用（フィルター・関数・ピボット）（締切 12/31（木）23:59・提出は WebClass・動画 4 本） | [開く](https://brightwaltz.github.io/DataProcessing/od-guide.html) |
-
-## これから公開するページ
-
-| 回 | 種類 | 内容 | 公開日 |
-|---|---|---|---|
-| 第8回 | 復習 | データ分析の方法 | 11/27（金） |
 
 ## 使い方
 
