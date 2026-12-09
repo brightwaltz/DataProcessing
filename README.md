@@ -27,6 +27,7 @@
 | 種類 | 内容 | 開く |
 |---|---|---|
 | オンデマンド教材 | Excel 操作の基礎と応用（フィルター・関数・ピボット）（締切 12/31（木）23:59・提出は WebClass・動画 4 本） | [開く](https://brightwaltz.github.io/DataProcessing/od-guide.html) |
+| 第 10 回 発展（任意） | PLATEAU VIEW で、町の 3D 地図にデータを重ねる（画面の写真つきの手順・見本の CSV つき） | [開く](https://brightwaltz.github.io/DataProcessing/plateau-guide.html) |
 
 ## 使い方
 
