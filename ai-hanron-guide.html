@@ -444,6 +444,10 @@ svg .k-c3 { fill: var(--c3); } svg .s-c3 { stroke: var(--c3); }
 .ah-copy { font: 700 var(--fs-small)/1 var(--font-body); padding: 9px 16px; border-radius: var(--radius); border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 .ah-copy:hover { filter: brightness(1.1); }
 .ah-copied { font-size: var(--fs-small); color: var(--ok); font-weight: 700; }
+.ah-open { display: grid; gap: 6px; justify-items: start; margin-top: 8px; }
+.ah-btn { display: inline-block; padding: 10px 18px; border-radius: var(--radius); background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.ah-btn:hover { filter: brightness(1.1); }
+.ah-open small { font-size: var(--fs-small); color: var(--muted); }
 .ah-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; counter-reset: ah; max-width: 44em; }
 .ah-steps > li { display: grid; grid-template-columns: 40px 1fr; gap: 6px 14px; counter-increment: ah; }
 .ah-steps > li::before { content: counter(ah); grid-row: span 3; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 18px/36px var(--font-mono); text-align: center; }
@@ -484,7 +488,7 @@ table.ref.ah-ex td, table.ref.ah-ex th { text-align: left; vertical-align: top; 
   </div>
 </header>
 
-<aside class="sidenav" id="sidenav" aria-label="メニュー"><div class="side-sec"><div class="side-h">ページ</div><a href="./">トップ（日程と一覧）</a><a href="w03-review.html?v=202612142315">第3回 復習</a><a href="w04-preview.html?v=202612142315">第4回 予習</a><a href="w04-review.html?v=202612142315">第4回 復習</a><a href="w05-preview.html?v=202612142315">第5回 予習</a><a href="w05-review.html?v=202612142315">第5回 復習</a><a href="w06-preview.html?v=202612142315">第6回 予習</a><a href="w06-review.html?v=202612142315">第6回 復習</a><a href="w07-preview.html?v=202612142315">第7回 予習</a><a href="w07-review.html?v=202612142315">第7回 復習</a><a href="w08-preview.html?v=202612142315">第8回 予習</a><a href="w08-review.html?v=202612142315">第8回 復習</a><a href="ai-hanron-guide.html?v=202612142315" aria-current="page">AI に反論させて、データで応答する</a><a href="od-guide.html?v=202612142315">オンデマンド教材</a><a href="plateau-guide.html?v=202612142315">PLATEAU VIEW の使い方</a></div><div class="side-sec"><div class="side-h">このページ</div><a href="#tools" data-item="tools">使うもの</a><a href="#steps" data-item="steps">手順</a><a href="#form" data-item="form">提出用紙への貼り方（CP3_提出用.docx）</a><a href="#caution" data-item="caution">注意</a><a href="#example" data-item="example">応答の例</a></div></aside>
+<aside class="sidenav" id="sidenav" aria-label="メニュー"><div class="side-sec"><div class="side-h">ページ</div><a href="./">トップ（日程と一覧）</a><a href="w03-review.html?v=202612142322">第3回 復習</a><a href="w04-preview.html?v=202612142322">第4回 予習</a><a href="w04-review.html?v=202612142322">第4回 復習</a><a href="w05-preview.html?v=202612142322">第5回 予習</a><a href="w05-review.html?v=202612142322">第5回 復習</a><a href="w06-preview.html?v=202612142322">第6回 予習</a><a href="w06-review.html?v=202612142322">第6回 復習</a><a href="w07-preview.html?v=202612142322">第7回 予習</a><a href="w07-review.html?v=202612142322">第7回 復習</a><a href="w08-preview.html?v=202612142322">第8回 予習</a><a href="w08-review.html?v=202612142322">第8回 復習</a><a href="ai-hanron-guide.html?v=202612142322" aria-current="page">AI に反論させて、データで応答する</a><a href="od-guide.html?v=202612142322">オンデマンド教材</a><a href="plateau-guide.html?v=202612142322">PLATEAU VIEW の使い方</a></div><div class="side-sec"><div class="side-h">このページ</div><a href="#tools" data-item="tools">使うもの</a><a href="#steps" data-item="steps">手順</a><a href="#form" data-item="form">提出用紙への貼り方（CP3_提出用.docx）</a><a href="#caution" data-item="caution">注意</a><a href="#example" data-item="example">応答の例</a></div></aside>
 <main class="page">
   <section class="intro">
     <h1>AI に反論させて、データで応答する<span class="sub">第 11 回（12/18 金）の班作業・CP3</span></h1>
@@ -496,7 +500,8 @@ table.ref.ah-ex td, table.ref.ah-ex th { text-align: left; vertical-align: top; 
   <section class="stack" id="tools">
     <h2>使うもの</h2>
     <ul class="ah-list">
-      <li>Copilot Chat の共有エージェント <b>「データ処理 TA」</b>（リンクは Teams のタブと WebClass）。</li>
+      <li>Copilot Chat の共有エージェント <b>「データ処理 TA」</b>（リンクは Teams のタブと WebClass。下のボタンからも開ける）。
+        <span class="ah-open"><a class="ah-btn" href="https://m365.cloud.microsoft/chat/?titleId=T_38bf9f1d-063c-2595-14df-c34b6cd2c555&amp;source=embedded-builder" target="_blank" rel="noopener">データ処理 TA を開く（Microsoft Copilot）</a><small>大学の Microsoft アカウントでサインインして使う。開けないときは Teams のタブから開く。</small></span></li>
       <li>推奨プロンプト <b>「この結論に反論して」</b>。押すと、次の文が入力欄に入る。</li>
     </ul>
     <div class="ah-prompt">
@@ -580,7 +585,7 @@ table.ref.ah-ex td, table.ref.ah-ex th { text-align: left; vertical-align: top; 
 
   <footer>
     <span>データ処理（2026年度 秋・金曜）第 11 回 班作業（CP3）「AI に反論させて、データで応答する」</span>
-    <span>エージェント「データ処理 TA」へのリンクは、Teams のタブと WebClass にあります。</span>
+    <span>エージェント「データ処理 TA」は、このページの「使うもの」のボタンと、Teams のタブ・WebClass から開けます。</span>
   </footer>
 </main>
 
