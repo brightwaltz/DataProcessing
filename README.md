@@ -26,6 +26,7 @@
 
 | 種類 | 内容 | 開く |
 |---|---|---|
+| 第 11 回 班作業（CP3） | AI に反論させて、データで応答する（12/18（金）の班作業・CP3 の欄 7〜10 の書き方） | [開く](https://brightwaltz.github.io/DataProcessing/ai-hanron-guide.html) |
 | オンデマンド教材 | Excel 操作の基礎と応用（フィルター・関数・ピボット）（締切 12/31（木）23:59・提出は WebClass・動画 4 本） | [開く](https://brightwaltz.github.io/DataProcessing/od-guide.html) |
 | 第 10 回 発展（任意） | PLATEAU VIEW で、町の 3D 地図にデータを重ねる（画面の写真つきの手順・見本の CSV つき） | [開く](https://brightwaltz.github.io/DataProcessing/plateau-guide.html) |
 
