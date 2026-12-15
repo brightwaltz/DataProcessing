@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>データ処理 ロジックツリーを Whiteboard で作る</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<style>
+/* レイアウト：1カラムの「実験ノート」。読む部分は 40em、手を動かす実験台は方眼のパネルで少し広く。
+   色：授業スライドの紺を地の色、点いたもの（ランプ・選んだもの）は橙、地は淡いクリーム。操作できるものは青。 */
+:root {
+  --paper: #efede3;
+  --panel: #ffffff;
+  --ink: #191b0e;
+  --muted: #55574a;
+  --rule: #d5d2c3;
+  --grid: rgba(31, 78, 121, 0.07);
+  --accent: #1f4e79;
+  --accent-ink: #ffffff;
+  --accent-soft: #dfe7f0;
+  --lamp: #b84a0b;
+  --lamp-ink: #ffffff;
+  --lamp-glow: rgba(184, 74, 11, 0.3);
+  --lamp-off: #e0ddd1;
+  --wire: #1d5fa0;
+  --wire-soft: #e1ebf6;
+  --ok: #1d7a3d;
+  --ok-soft: #e1f2e6;
+  --ng: #b3261e;
+  --ng-soft: #fbe6e3;
+  --font-body: "BIZ UDPGothic", "BIZ UDPゴシック", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  --font-mono: "BIZ UDGothic", "BIZ UDゴシック", "Osaka-Mono", Menlo, Consolas, monospace;
+  --fs-body: 17px;
+  --fs-small: 14px;
+  --fs-h1: 26px;
+  --fs-h2: 22px;
+  --fs-h3: 18px;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12161b; --panel: #1a2028; --ink: #eceae0; --muted: #a5a89c; --rule: #2f3640;
+    --grid: rgba(141, 184, 224, 0.07); --accent: #8db8e0; --accent-ink: #0e1a26; --accent-soft: #1e3044;
+    --lamp: #f08a4b; --lamp-ink: #241000; --lamp-glow: rgba(240, 138, 75, 0.4); --lamp-off: #2a3038;
+    --wire: #7fb6f0; --wire-soft: #1a2a3a; --ok: #63c986; --ok-soft: #1b3325; --ng: #ff7d69; --ng-soft: #3b211c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12161b; --panel: #1a2028; --ink: #eceae0; --muted: #a5a89c; --rule: #2f3640;
+  --grid: rgba(141, 184, 224, 0.07); --accent: #8db8e0; --accent-ink: #0e1a26; --accent-soft: #1e3044;
+  --lamp: #f08a4b; --lamp-ink: #241000; --lamp-glow: rgba(240, 138, 75, 0.4); --lamp-off: #2a3038;
+  --wire: #7fb6f0; --wire-soft: #1a2a3a; --ok: #63c986; --ok-soft: #1b3325; --ng: #ff7d69; --ng-soft: #3b211c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  padding-inline: 16px;
+  padding-block: 0 64px;
+}
+.page { max-width: 960px; margin-inline: auto; display: grid; gap: 32px; }
+.prose { max-width: 40em; }
+h1, h2, h3 { line-height: 1.4; text-wrap: balance; margin: 0; }
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+p { margin: 0; }
+a { color: var(--wire); }
+.mono, code, kbd { font-family: var(--font-mono); }
+.small { font-size: var(--fs-small); color: var(--muted); }
+sub { font-size: 0.7em; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.stack { display: grid; gap: 16px; }
+.page > *, .item > *, .stack > *, .lab > *, .intro > *, .quiz > *, .stepper > * { min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+:focus-visible { outline: 3px solid var(--wire); outline-offset: 2px; }
+
+/* 見出しまわり */
+.mast {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  padding-block: 12px;
+  margin-inline: -16px; padding-inline: 16px;
+}
+.mast-inner { max-width: 960px; margin-inline: auto; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; }
+.mast .course { font-size: var(--fs-small); color: var(--muted); }
+.mast .title { font-size: var(--fs-h3); font-weight: 700; line-height: 1.4; }
+.badge {
+  display: inline-block; font-size: var(--fs-small); line-height: 1.4; padding: 2px 10px; border-radius: 999px;
+  border: 1px solid var(--lamp); color: var(--ink); background: transparent; vertical-align: middle; margin-left: 8px;
+}
+.lamps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lamps .label { font-size: var(--fs-small); color: var(--muted); margin-right: 4px; }
+.lamp {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 var(--fs-small)/1 var(--font-mono); color: var(--muted);
+  background: var(--lamp-off); border: 1px solid var(--rule); text-decoration: none;
+}
+.lamp.on { background: var(--lamp); color: var(--lamp-ink); border-color: var(--lamp); box-shadow: 0 0 0 4px var(--lamp-glow); }
+
+.intro { display: grid; gap: 16px; padding-top: 24px; }
+.intro h1 .sub { display: block; font-size: var(--fs-h3); font-weight: 400; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: var(--fs-small); color: var(--muted); }
+
+/* 抽象レベルの地図 */
+.levels { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--panel); padding: 12px 16px; }
+.levels summary { cursor: pointer; font-size: var(--fs-small); color: var(--muted); }
+.levels ol { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; gap: 4px; }
+.levels li { display: grid; grid-template-columns: 15em 1fr; gap: 12px; align-items: baseline; padding: 4px 10px; border-radius: 6px; font-size: var(--fs-small); }
+.levels li .ex { color: var(--muted); }
+.levels li.here { background: var(--accent-soft); outline: 2px solid var(--accent); }
+.levels li.here .ex { color: var(--ink); }
+@media (max-width: 520px) { .levels li { grid-template-columns: 1fr; gap: 0; } }
+
+/* 目次 */
+.toc { display: flex; flex-wrap: wrap; gap: 8px; }
+.toc a {
+  font-size: var(--fs-small); text-decoration: none; color: var(--ink);
+  border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 4px 14px;
+}
+.toc a .n { font-family: var(--font-mono); color: var(--accent); margin-right: 6px; }
+
+/* 実験台（方眼のパネル） */
+.lab {
+  background-color: var(--panel);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: grid; gap: 16px;
+  min-width: 0;
+}
+.lab > h3 { font-size: var(--fs-h3); }
+.lab .hint { font-size: var(--fs-small); color: var(--muted); }
+
+/* 項目 */
+.item { display: grid; gap: 20px; scroll-margin-top: 120px; }
+.item-head { display: grid; gap: 6px; border-top: 3px solid var(--accent); padding-top: 16px; }
+.item-head .no { font: 700 var(--fs-small)/1 var(--font-mono); color: var(--accent); letter-spacing: 0.08em; }
+.item-head .rule { font-size: var(--fs-body); }
+.item-head .slides { font-size: var(--fs-small); color: var(--muted); }
+.keyline {
+  font-weight: 700; background: var(--accent-soft); border-radius: 6px; padding: 10px 14px; max-width: 40em;
+}
+
+/* ステップ再生 */
+.stepper { display: grid; gap: 12px; min-width: 0; }
+.stepper .stage { min-height: 160px; overflow-x: auto; display: grid; align-content: center; padding: 8px 0; }
+.stepper .caption { min-height: 3.6em; max-width: 40em; }
+.stepper .ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.stepper input[type="range"] { flex: 1 1 140px; accent-color: var(--accent); min-width: 0; }
+.stepper .count { font: var(--fs-small) var(--font-mono); color: var(--muted); min-width: 3.5em; text-align: right; }
+
+/* ボタンと入力 */
+button, .btn {
+  font: inherit; font-size: var(--fs-small); line-height: 1.4;
+  padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--panel); color: var(--ink);
+}
+button:hover { border-color: var(--wire); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+button:disabled { opacity: 0.45; cursor: default; }
+input[type="text"], textarea {
+  font: 19px/1.4 var(--font-mono); padding: 6px 10px; border-radius: 8px;
+  border: 2px solid var(--rule); background: var(--panel); color: var(--ink); width: 100%; max-width: 16em;
+}
+textarea { font: var(--fs-body)/1.7 var(--font-body); max-width: 100%; min-height: 4.5em; resize: vertical; }
+input[type="text"]:focus, textarea:focus { border-color: var(--wire); outline: none; }
+
+/* ドリル・確認問題 */
+.quiz { display: grid; gap: 12px; padding: 16px 20px; border-radius: var(--radius); border: 1px solid var(--rule); background: var(--panel); min-width: 0; }
+.quiz .kind { font-size: var(--fs-small); color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; }
+.quiz .kind b { color: var(--ink); }
+.quiz .prompt { font-size: var(--fs-body); }
+.quiz .answer-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.quiz .answer-row label { font-size: var(--fs-small); color: var(--muted); }
+.quiz .choices { display: grid; gap: 8px; }
+.quiz .choices button { text-align: left; font-size: var(--fs-body); padding: 10px 16px; }
+.quiz .choices button.picked-ok { border-color: var(--ok); background: var(--ok-soft); }
+.quiz .choices button.picked-ng { border-color: var(--ng); background: var(--ng-soft); }
+.feedback { border-radius: 8px; padding: 10px 14px; display: none; }
+.feedback.ok { display: block; background: var(--ok-soft); border-left: 6px solid var(--ok); }
+.feedback.ng { display: block; background: var(--ng-soft); border-left: 6px solid var(--ng); }
+.feedback .head { font-weight: 700; }
+.solution { border-top: 1px dashed var(--rule); padding-top: 10px; }
+.solution summary { cursor: pointer; font-size: var(--fs-small); color: var(--wire); }
+.check-quiz { border: 2px solid var(--lamp); }
+.check-quiz.done { border-color: var(--ok); }
+.score { font: var(--fs-small) var(--font-mono); color: var(--muted); }
+
+.readout { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; align-items: baseline; }
+.readout dt { font-size: var(--fs-small); color: var(--muted); }
+.readout dd { margin: 0; font: 700 19px/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.readout dd .expr { font-weight: 400; font-size: var(--fs-small); color: var(--muted); display: block; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.result { text-align: center; font: 700 22px/1.4 var(--font-mono); }
+.result .small { font-family: var(--font-body); }
+
+/* 一覧の表 */
+.tbl-wrap { overflow-x: auto; }
+table.ref { border-collapse: collapse; font-size: var(--fs-small); }
+table.ref th, table.ref td { border: 1px solid var(--rule); padding: 4px 10px; text-align: center; }
+table.ref th { background: var(--accent-soft); font-weight: 700; }
+table.ref td.mono { font-family: var(--font-mono); }
+
+select { font: 15px/1.4 var(--font-mono); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); }
+
+.log { font-size: var(--fs-small); min-height: 3em; }
+.log .warn { color: var(--ng); font-weight: 700; }
+.log .warnu { color: var(--wire); font-weight: 700; }
+
+/* つまずき・仕上げ */
+.pitfalls { display: grid; gap: 12px; }
+.pitfalls ul { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 40em; }
+.final .quiz { border-width: 2px; }
+.done-banner { display: none; padding: 16px 20px; border-radius: var(--radius); background: var(--ok-soft); border: 2px solid var(--ok); font-weight: 700; }
+.done-banner.show { display: block; }
+footer { font-size: var(--fs-small); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; display: grid; gap: 6px; }
+
+/* 予習ページ */
+.research { display: grid; gap: 16px; }
+.task { display: grid; gap: 10px; padding: 16px 20px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--rule); min-width: 0; }
+.task h3 { font-size: var(--fs-h3); }
+.task dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; font-size: var(--fs-small); }
+.task dt { color: var(--muted); }
+.task dd { margin: 0; }
+.task .saved { font-size: var(--fs-small); color: var(--ok); min-height: 1.4em; }
+@media (max-width: 520px) { .task dl { grid-template-columns: 1fr; } .task dt { margin-top: 6px; } }
+.checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.checklist li { display: flex; gap: 10px; align-items: baseline; }
+.checklist .box { width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--rule); flex: none; display: inline-grid; place-items: center; font-size: 14px; }
+.checklist li.done .box { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+
+.stars { font-size: 26px; letter-spacing: 4px; color: var(--lamp); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 520px) {
+  .lab { padding: 14px; }
+  .mast .title { font-size: 16px; }
+  .readout { grid-template-columns: 1fr; gap: 0; }
+  .readout dd { margin-bottom: 10px; }
+}
+.checklist a { color: var(--ink); }
+
+/* 動画プレイヤー */
+.film { display: grid; gap: 10px; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.film > * { min-width: 0; }
+.film-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; }
+.film-title { font-weight: 700; }
+.film-scene { font-size: var(--fs-small); color: var(--muted); }
+.film-stage { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.film-stage:fullscreen { border: 0; border-radius: 0; display: grid; place-items: center; }
+.film-stage svg { width: 100%; height: 100%; display: block; }
+.film-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 12px; align-items: center;
+  font-size: var(--fs-body); font-weight: 700; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 12px 26px; }
+.film-big .tri { width: 0; height: 0; border-left: 18px solid currentColor; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+.film-pause { display: grid; gap: 10px; padding: 14px 16px; border-radius: 8px; border: 2px solid var(--wire); background: var(--wire-soft); }
+.film-pause .q { font-weight: 700; }
+.film-pause .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.film-pause .choices button { font-size: var(--fs-body); }
+.film-pause .skip { justify-self: start; border: 0; background: transparent; color: var(--wire); text-decoration: underline; padding: 2px 0; }
+.film-cap { min-height: 3.6em; }
+.film-pred { font-size: var(--fs-small); min-height: 1.4em; }
+.film-pred.ok { color: var(--ok); font-weight: 700; }
+.film-pred.ng { color: var(--ng); font-weight: 700; }
+.film-ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.film-ctrl input[type="range"] { flex: 1 1 160px; accent-color: var(--accent); min-width: 0; }
+.film-time { font: var(--fs-small) var(--font-mono); color: var(--muted); }
+.film-chaps { display: flex; flex-wrap: wrap; gap: 6px; }
+.film-chaps button { padding: 4px 12px; border-radius: 999px; }
+.film-chaps button[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.film-chaps b { font-family: var(--font-mono); color: var(--accent); }
+.film-script summary { cursor: pointer; font-size: var(--fs-small); color: var(--wire); }
+.film-script ol { font-size: var(--fs-small); display: grid; gap: 6px; padding-left: 1.4em; margin: 8px 0 0; }
+.film svg .ft { font-family: var(--font-body); }
+.film svg .fm { font-family: var(--font-mono); }
+.film svg .k-ink { fill: var(--ink); } .film svg .k-mut { fill: var(--muted); } .film svg .k-acc { fill: var(--accent); } .film svg .k-accink { fill: var(--accent-ink); }
+.film svg .k-lamp { fill: var(--lamp); } .film svg .k-lampink { fill: var(--lamp-ink); } .film svg .k-wire { fill: var(--wire); } .film svg .k-wiresoft { fill: var(--wire-soft); }
+.film svg .k-ng { fill: var(--ng); } .film svg .k-panel { fill: var(--panel); } .film svg .k-off { fill: var(--lamp-off); } .film svg .k-none { fill: none; }
+.film svg .s-ink { stroke: var(--ink); } .film svg .s-mut { stroke: var(--muted); } .film svg .s-acc { stroke: var(--accent); } .film svg .s-lamp { stroke: var(--lamp); }
+.film svg .s-wire { stroke: var(--wire); } .film svg .s-ng { stroke: var(--ng); } .film svg .s-rule { stroke: var(--rule); } .film svg .s-none { stroke: none; }
+.film-big { white-space: nowrap; }
+@media (max-width: 520px) { .film { padding: 10px; } .film-big { padding: 6px 14px; font-size: var(--fs-small); gap: 8px; } .film-big .tri { border-left-width: 12px; border-top-width: 8px; border-bottom-width: 8px; } }
+
+.movie-link { display: flex; gap: 14px; align-items: center; max-width: 40em; padding: 12px 18px; border-radius: var(--radius);
+  border: 2px solid var(--accent); background: var(--panel); color: var(--ink); text-decoration: none; }
+.movie-link:hover { background: var(--accent-soft); }
+.movie-link .tri { flex: none; width: 0; height: 0; border-left: 16px solid var(--accent); border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+#movie { scroll-margin-top: 120px; }
+
+.film-hint { display: none; font-size: var(--fs-small); color: var(--muted); }
+@media (max-width: 520px) { .film-hint { display: block; } }
+/* SVG の色（動画以外の図でも使う） */
+svg .k-ink { fill: var(--ink); } svg .k-mut { fill: var(--muted); } svg .k-acc { fill: var(--accent); } svg .k-accink { fill: var(--accent-ink); }
+svg .k-lamp { fill: var(--lamp); } svg .k-lampink { fill: var(--lamp-ink); } svg .k-wire { fill: var(--wire); } svg .k-wiresoft { fill: var(--wire-soft); }
+svg .k-ng { fill: var(--ng); } svg .k-panel { fill: var(--panel); } svg .k-off { fill: var(--lamp-off); } svg .k-none { fill: none; }
+svg .s-ink { stroke: var(--ink); } svg .s-mut { stroke: var(--muted); } svg .s-acc { stroke: var(--accent); } svg .s-lamp { stroke: var(--lamp); }
+svg .s-wire { stroke: var(--wire); } svg .s-ng { stroke: var(--ng); } svg .s-rule { stroke: var(--rule); } svg .s-none { stroke: none; }
+svg .ft { font-family: var(--font-body); } svg .fm { font-family: var(--font-mono); }
+
+/* ---------- データ処理の部品（stats-ui.js） ---------- */
+svg .k-lampdark, .film svg .k-lampdark { fill: var(--lamp); }
+svg .s-panel, .film svg .s-panel { stroke: var(--panel); }
+svg.fig { width: 100%; height: auto; display: block; max-width: 680px; }
+.fig-wrap { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-grid; justify-items: center; min-width: 3.4em; padding: 6px 10px; border-radius: 8px;
+  border: 1px solid var(--rule); background: var(--panel); font-family: var(--font-mono); }
+.chip b { font-size: 18px; }
+.chip small { font-size: var(--fs-small); color: var(--muted); font-family: var(--font-body); }
+.chip.hl { border: 2px solid var(--lamp); background: var(--lamp-off); }
+.chip.dim { opacity: 0.45; }
+button.chip { cursor: pointer; line-height: 1.3; }
+.two { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 860px) { .two { grid-template-columns: 1fr 1fr; } }
+.formula { font-size: 18px; overflow-wrap: anywhere; }
+.formula b { color: var(--wire); }
+table.ref td.hot, table.sheet td.hot { background: var(--lamp-off); outline: 2px solid var(--lamp); outline-offset: -2px; font-weight: 700; }
+table.ref tr.foot td { border-top: 3px double var(--ink); font-weight: 700; }
+table.calc-t td { font-family: var(--font-mono); font-size: 16px; text-align: right; min-width: 5em; }
+table.sheet { border-collapse: collapse; font: var(--fs-small)/1.5 var(--font-mono); }
+table.sheet th { background: var(--lamp-off); color: var(--muted); font-weight: 400; padding: 2px 10px; border: 1px solid var(--rule); }
+table.sheet td { border: 1px solid var(--rule); padding: 4px 10px; min-width: 7em; background: var(--panel); }
+.slider-row input[type="range"] { flex: 1 1 200px; accent-color: var(--lamp); min-width: 0; }
+.mini-hist { max-width: 100%; height: auto; display: block; margin-top: 8px; }
+button.tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.game-q { font-weight: 700; }
+.lab .caption { max-width: 40em; min-height: 2.4em; }
+.chip, .readout dd { font-family: var(--font-body); }
+/* 13インチのノート PC（画面の高さ 約720px）で、動画が操作ボタンまで1画面に収まるように */
+.film-stage { width: 100%; max-width: 760px; }
+.film-stage:fullscreen { max-width: none; }
+/* グラフの3色目（紺・橙と見分けやすい水色） */
+:root { --c3: #8fb6dc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c3: #4f7fb3; } }
+:root[data-theme="dark"] { --c3: #4f7fb3; }
+svg .k-c3 { fill: var(--c3); } svg .s-c3 { stroke: var(--c3); }
+/* 5つのステップの流れ図・ピボットのフィールド欄 */
+.flow5 { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.flow5 .st { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); min-width: 6.5em; }
+.flow5 .st span { font-size: var(--fs-small); color: var(--muted); }
+.flow5 .st.hot { border: 2px solid var(--lamp); background: var(--lamp-off); }
+.flow5 .arr { align-self: center; color: var(--muted); }
+.pfields { display: grid; grid-template-columns: minmax(8em, 1fr) 2fr; gap: 12px; max-width: 560px; }
+.plist { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+.plist span { font-size: var(--fs-small); padding: 2px 8px; border: 1px solid var(--rule); border-radius: 6px; }
+.pareas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.parea { min-height: 3.6em; padding: 6px 8px; border: 1px dashed var(--rule); border-radius: 8px; background: var(--panel); display: grid; align-content: start; gap: 4px; }
+.parea small { color: var(--muted); font-size: var(--fs-small); }
+.parea span { font-size: var(--fs-small); padding: 2px 8px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); justify-self: start; }
+.parea.hot { border: 2px solid var(--lamp); }
+/* アンダーバーが書体によって見えにくいので、等幅の別書体で太く色を付ける */
+.us { font-family: Menlo, Consolas, "Courier New", monospace; font-weight: 700; color: var(--lamp); padding: 0 1px; }
+.seg button { white-space: nowrap; }
+
+/* 左のメニュー（2026-10-15 先生の依頼）。広い画面では左に固定し、狭い画面では見出しの「メニュー」ボタンで開く。
+   1080px は、13インチの Windows ノート（表示 125%）の幅に合わせた境目。 */
+.sidenav { display: none; }
+.nav-toggle { display: none; }
+.sidenav .side-sec { display: grid; gap: 4px; padding-block: 12px; border-bottom: 1px solid var(--rule); }
+.sidenav .side-sec:first-child { padding-top: 0; }
+.sidenav .side-sec:last-child { border-bottom: 0; }
+.sidenav .side-h { font-size: var(--fs-small); font-weight: 700; color: var(--muted); padding-inline: 10px; }
+.sidenav a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: var(--fs-small); line-height: 1.5; }
+.sidenav a:hover { background: var(--accent-soft); }
+.sidenav a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.sidenav a .n { font-family: var(--font-mono); color: var(--accent); margin-right: 6px; }
+.sidenav a.done::after { content: "✓"; color: var(--lamp); font-weight: 700; margin-left: 6px; }
+.sidenav .lv-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-inline: 4px; }
+.sidenav .lv-btns button, .explain-tabs button {
+  font: 700 var(--fs-small)/1.4 var(--font-body); padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.sidenav .lv-btns button[aria-pressed="true"], .explain-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.sidenav .side-note { font-size: var(--fs-small); color: var(--muted); line-height: 1.6; padding-inline: 10px; text-wrap: balance; }
+@media (min-width: 1080px) {
+  body.has-sidenav, body:has(> .sidenav) { padding-left: 272px; }
+  .sidenav {
+    display: block; position: fixed; top: 0; bottom: 0; left: 0; width: 248px; overflow-y: auto; z-index: 20;
+    background: var(--panel); border-right: 1px solid var(--rule); padding: 18px 12px 40px;
+  }
+  .has-sidenav .intro .toc, body:has(> .sidenav) .intro .toc { display: none; }
+  .nav-scrim { display: none !important; }
+}
+@media (max-width: 1079px) {
+  .nav-toggle {
+    display: inline-flex; align-items: center; gap: 6px; font: 700 var(--fs-small)/1.4 var(--font-body);
+    padding: 6px 12px; border-radius: 8px; border: 2px solid var(--accent); background: var(--panel); color: var(--accent); cursor: pointer;
+  }
+  .sidenav.open {
+    display: block; position: fixed; top: 0; bottom: 0; left: 0; width: min(300px, 86vw); overflow-y: auto; z-index: 40;
+    background: var(--panel); border-right: 1px solid var(--rule); padding: 18px 12px 40px; box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
+  }
+  .nav-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); z-index: 30; }
+}
+
+/* 解説の詳しさ（簡単・通常・詳細・発展）。「通常」は今までの要点の一文 */
+.explain { display: grid; gap: 8px; max-width: 40em; scroll-margin-top: 120px; }
+.explain-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.explain-tabs .lbl { font-size: var(--fs-small); font-weight: 700; color: var(--muted); margin-right: 4px; }
+.explain .keyline:not([data-lv="normal"]) { font-weight: 400; }
+.to-explain { font-size: var(--fs-small); justify-self: start; }
+/* 問題ごとの解説（「解説を読む」を開くと出る） */
+.explain-q > div { padding-top: 8px; }
+.explain-q .explain { max-width: none; }
+.explain-q .ex-body { line-height: 1.75; }
+.explain-q .ex-body > :first-child { margin-top: 0; }
+.explain-q .ex-body > :last-child { margin-bottom: 0; }
+.explain-q .ex-body ol, .explain-q .ex-body ul { margin: 6px 0; padding-left: 1.4em; }
+.explain-q .ex-body table.ref { margin: 6px 0; }
+
+</style>
+<style>
+/* 第 12 回 班作業（CP4）「ロジックツリーを Microsoft Whiteboard で作る」の案内ページ（2026-12-15、先生の依頼「md を学生に渡してもわかってもらえない。html としてサイトに」）。
+   元は 授業資料2026/班活動キット/ロジックツリー_Whiteboard手順.md。md を直したら、このページも直す（逆も）。
+   日付（第 12 回 1/15、CP4 の締切 1/20（水）23:59）は 授業資料2026/_tools/schedule.py から。
+   画面の表記は Microsoft のサポートページ（2026-12-15 に読んだ）で裏が取れた語だけ使う：
+   ［新しい Whiteboard の作成］、右上の［共有］、［作成］パネル、付箋、［テンプレート］>［ブレーンストーミング］、ペン（矢印を描く設定）、右上の［設定］から画像にエクスポート。
+   大学の Teams・Whiteboard の実画面では確かめていない（第 12 回の前に教室の PC で確かめる）。
+   ツリーの例は架空（図書館）。第 11 回の病院の例（Menti の答えに近い）と、班のテーマ（テーマ候補一覧 T01〜T34）は使わない。 */
+.lt-note { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 16px; max-width: 40em; margin: 0; }
+.lt-note b { color: var(--accent); }
+.lt-warn { background: var(--ng-soft); border-left: 6px solid var(--ng); border-radius: 6px; padding: 12px 16px; max-width: 40em; margin: 0; }
+.lt-list { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; max-width: 40em; }
+.lt-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; max-width: 52em; }
+.lt-parts li { border: 2px solid var(--rule); border-left-width: 10px; border-radius: 8px; background: var(--panel); padding: 10px 12px; display: grid; gap: 4px; }
+.lt-parts li b { font-size: var(--fs-h3); }
+.lt-parts li .c { font-size: var(--fs-small); color: var(--muted); }
+.lt-parts li.blue { border-left-color: #2f6db5; }
+.lt-parts li.violet { border-left-color: #7a55b0; }
+.lt-parts li.gray { border-left-color: #7a7a7a; }
+.lt-parts li.orange { border-left-color: #c8590f; }
+.lt-fig { margin: 0; max-width: 60em; display: grid; gap: 8px; }
+.lt-fig .scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); }
+.lt-fig svg { display: block; width: 100%; min-width: 800px; height: auto; color: var(--ink); }
+.lt-fig figcaption { font-size: var(--fs-small); color: var(--muted); max-width: 44em; }
+.lt-fig figcaption b { color: var(--ng); }
+.lt-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; counter-reset: lt; max-width: 44em; }
+.lt-steps > li { display: grid; grid-template-columns: 40px 1fr; gap: 6px 14px; counter-increment: lt; }
+.lt-steps > li::before { content: counter(lt); grid-row: span 4; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 18px/36px var(--font-mono); text-align: center; }
+.lt-steps > li > * { grid-column: 2; min-width: 0; margin: 0; }
+.lt-steps h3 { font-size: var(--fs-h3); margin: 4px 0 0; }
+.lt-steps p { max-width: 40em; }
+.lt-or { border: 1px dashed var(--rule); border-radius: 8px; padding: 10px 14px; max-width: 40em; }
+.lt-or b { color: var(--accent); }
+.lt-ui { font-weight: 700; white-space: nowrap; }
+.lt-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 44em; }
+.lt-check li { display: grid; grid-template-columns: 1.6em 1fr; }
+.lt-check li::before { content: "□"; color: var(--accent); font-weight: 700; }
+.lt-file { font: 700 var(--fs-body)/1.6 var(--font-mono); color: var(--ink); background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; display: inline-block; word-break: break-all; }
+.lt-cap { font-size: var(--fs-small); color: var(--muted); margin: 0; max-width: 44em; }
+.lt-cap a { word-break: break-all; }
+/* 図の付箋は、暗い表示でも明るい色のまま（Whiteboard の付箋と同じ見た目にする） */
+.lt-fig .note text { fill: #1b1b1b; }
+.lt-fig .head { fill: currentColor; opacity: 0.75; }
+.lt-fig .arrow { stroke: currentColor; }
+.lt-fig #lt-ah path { fill: currentColor; }
+</style>
+<header class="mast">
+  <div class="mast-inner"><button type="button" class="nav-toggle" aria-controls="sidenav" aria-expanded="false">☰ メニュー</button>
+    <div>
+      <div class="course"><a href="./">データ処理 2026 予習・復習ページ一覧</a></div>
+      <div class="title">第 12 回 班作業（CP4）　ロジックツリーを Whiteboard で作る</div>
+    </div>
+  </div>
+</header>
+
+<aside class="sidenav" id="sidenav" aria-label="メニュー"><div class="side-sec"><div class="side-h">ページ</div><a href="./">トップ（日程と一覧）</a><a href="w03-review.html?v=202612151034">第3回 復習</a><a href="w04-preview.html?v=202612151034">第4回 予習</a><a href="w04-review.html?v=202612151034">第4回 復習</a><a href="w05-preview.html?v=202612151034">第5回 予習</a><a href="w05-review.html?v=202612151034">第5回 復習</a><a href="w06-preview.html?v=202612151034">第6回 予習</a><a href="w06-review.html?v=202612151034">第6回 復習</a><a href="w07-preview.html?v=202612151034">第7回 予習</a><a href="w07-review.html?v=202612151034">第7回 復習</a><a href="w08-preview.html?v=202612151034">第8回 予習</a><a href="w08-review.html?v=202612151034">第8回 復習</a><a href="ai-hanron-guide.html?v=202612151034">AI に反論させて、データで応答する</a><a href="logic-tree-guide.html?v=202612151034" aria-current="page">ロジックツリーを Whiteboard で作る</a><a href="od-guide.html?v=202612151034">オンデマンド教材</a><a href="plateau-guide.html?v=202612151034">PLATEAU VIEW の使い方</a><a href="poster-guide.html?v=202612151034">ポスターの作り方（冬休み用）</a></div><div class="side-sec"><div class="side-h">このページ</div><a href="#shape" data-item="shape">形：左から右へ 6 つ</a><a href="#steps" data-item="steps">Whiteboard での手順</a><a href="#check" data-item="check">出す前に確かめる</a><a href="#caution" data-item="caution">注意</a><a href="#ref" data-item="ref">参考（Microsoft のサポートページ）</a></div></aside>
+<main class="page">
+  <section class="intro">
+    <h1>ロジックツリーを Microsoft Whiteboard で作る<span class="sub">第 12 回（1/15 金）の班作業・CP4</span></h1>
+    <p class="prose">ロジックツリーは、班の話の筋を 1 本にするための図です。ポスターの横に置き、説明するときの地図にします。</p>
+    <p class="lt-note">CP4 では、ポスター（pptx）と一緒に、このツリーを <b>PNG の画像</b> にして出します。班の代表 1 名が WebClass「第12回 CP4」へ（締切：<b>1/20（水）23:59</b>）。</p>
+    <div class="meta"><span>使うもの：Microsoft Whiteboard（大学の Microsoft アカウントで開く）</span><span>出すもの：ツリーの PNG 1 枚</span></div>
+  </section>
+
+  <section class="stack" id="shape">
+    <h2>形：左から右へ 6 つ</h2>
+    <p class="prose">問い → 仮説 → 要因（2〜3 個）→ データ（出典）→ 結論 → 反論と応答。付箋の色で種類を分けます（色は例。班で決めてよい）。</p>
+    <ul class="lt-parts">
+      <li class="blue"><b>問い</b><span>何を知りたいか。疑問の形で 1 文。</span><span class="c">付箋の色の例：青</span></li>
+      <li class="blue"><b>仮説</b><span>「A は B に比べて〜」の形。比べる相手を入れる。</span><span class="c">付箋の色の例：青</span></li>
+      <li class="violet"><b>要因</b><span>仮説を支える、または仮説と競合する理由を 2〜3 個。1 枚の付箋に 1 つ。</span><span class="c">付箋の色の例：紫</span></li>
+      <li class="gray"><b>データ（出典）</b><span>要因ごとに、どの統計のどの年の値で確かめたか。</span><span class="c">付箋の色の例：灰</span></li>
+      <li class="orange"><b>結論</b><span>確かめた結果。言い過ぎない（「〜の傾向がある」）。</span><span class="c">付箋の色の例：橙</span></li>
+      <li class="orange"><b>反論と応答</b><span>AI に出させた反論と、データでの応答。応答できなかったものは「限界」と書く。</span><span class="c">付箋の色の例：橙</span></li>
+    </ul>
+
+    <figure class="lt-fig">
+      <div class="scroll">
+        <svg viewBox="0 0 960 440" role="img" aria-labelledby="lt-fig-t">
+          <title id="lt-fig-t">ロジックツリーの例（架空）：問い「図書館が多い県では、本がよく借りられている？」から、仮説、要因 2 つ、データ 2 つ、結論へ矢印でつなぎ、下に反論と応答・限界を置いた図</title>
+          <defs>
+            <marker id="lt-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <g class="head" font-size="18" font-weight="700" text-anchor="middle">
+            <text x="100" y="34">問い</text><text x="290" y="34">仮説</text><text x="480" y="34">要因</text><text x="670" y="34">データ（出典）</text><text x="860" y="34">結論</text>
+          </g>
+          <g class="arrow" stroke-width="2.5" fill="none" marker-end="url(#lt-ah)">
+            <line x1="180" y1="170" x2="208" y2="170"/>
+            <path d="M370,170 C385,170 385,110 398,110"/>
+            <path d="M370,170 C385,170 385,250 398,250"/>
+            <line x1="560" y1="110" x2="588" y2="110"/>
+            <line x1="560" y1="250" x2="588" y2="250"/>
+            <path d="M750,110 C765,110 765,170 778,170"/>
+            <path d="M750,250 C765,250 765,170 778,170"/>
+          </g>
+          <g class="note" font-size="17" text-anchor="middle">
+            <rect x="20" y="115" width="160" height="110" rx="4" fill="#d9e7f8" stroke="#2f6db5" stroke-width="2"/>
+            <text x="100" y="155">図書館が多い県</text><text x="100" y="179">では、本がよく</text><text x="100" y="203">借りられている？</text>
+            <rect x="210" y="115" width="160" height="110" rx="4" fill="#d9e7f8" stroke="#2f6db5" stroke-width="2"/>
+            <text x="290" y="143">人口あたりの</text><text x="290" y="166">図書館が多い県は、</text><text x="290" y="189">少ない県より 1 人</text><text x="290" y="212">あたりの貸出が多い</text>
+            <rect x="400" y="60" width="160" height="100" rx="4" fill="#e7def5" stroke="#7a55b0" stroke-width="2"/>
+            <text x="480" y="102">A 近くに</text><text x="480" y="126">図書館がある</text>
+            <rect x="400" y="200" width="160" height="100" rx="4" fill="#e7def5" stroke="#7a55b0" stroke-width="2"/>
+            <text x="480" y="232">B 人口密度</text><text x="480" y="256">（人がまばらだと</text><text x="480" y="280">多く見える）</text>
+            <rect x="590" y="60" width="160" height="100" rx="4" fill="#e6e6e6" stroke="#7a7a7a" stroke-width="2"/>
+            <text x="670" y="94">社会教育調査</text><text x="670" y="118">人口推計</text><text x="670" y="142">（年をそろえる）</text>
+            <rect x="590" y="200" width="160" height="100" rx="4" fill="#e6e6e6" stroke="#7a7a7a" stroke-width="2"/>
+            <text x="670" y="234">国勢調査</text><text x="670" y="258">面積調</text><text x="670" y="282">（年をそろえる）</text>
+            <rect x="780" y="115" width="160" height="110" rx="4" fill="#fbe2cd" stroke="#c8590f" stroke-width="2"/>
+            <text x="860" y="155">多い県ほど</text><text x="860" y="179">貸出が多い傾向</text><text x="860" y="203">（r の値を書く）</text>
+            <rect x="20" y="340" width="920" height="80" rx="4" fill="#fbe2cd" stroke="#c8590f" stroke-width="2"/>
+            <text x="480" y="372" font-weight="700">反論と応答・限界：人がまばらな県だから、図書館が多く見えるだけでは？</text>
+            <text x="480" y="400">→ 人口密度でも比べた。A と B が強く関係していて分けられなければ「限界」に書く</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption><b>架空の例</b>（形を見るためのもの。数値は入れていない）。スマホでは図を横にスクロールして見る。実際の結論には、班で計算した値を書く。</figcaption>
+    </figure>
+  </section>
+
+  <section class="stack" id="steps">
+    <h2>Whiteboard での手順</h2>
+    <p class="lt-cap">画面の表記は版によって変わることがあります。見つからないときは、先生か TA に聞いてください。</p>
+    <ol class="lt-steps">
+      <li>
+        <h3>ボードを用意する（班で 1 枚）</h3>
+        <p>班の 1 人が、ブラウザーで <a href="https://whiteboard.office.com" target="_blank" rel="noopener">whiteboard.office.com</a> を開き、大学の Microsoft アカウントでサインインして、<span class="lt-ui">［新しい Whiteboard の作成］</span>を選ぶ。名前は「3班 ロジックツリー」のように班番号を入れる。</p>
+        <p>右上の <span class="lt-ui">［共有］</span> でリンクを作り、Teams の授業チャンネルの <b>自分の班のスレッド</b> に貼る。班のほかの人は、そのリンクから同じボードを開いて一緒に書く。</p>
+        <p class="lt-or"><b>別のやり方</b>：班の Teams のチャット（またはチャネル）があるなら、画面の上部の <span class="lt-ui">［＋］</span> を押して「ホワイトボード」を検索して足してもよい。</p>
+      </li>
+      <li>
+        <h3>付箋を置く</h3>
+        <p>左の <span class="lt-ui">［作成］</span> パネルから <b>付箋</b> を置き、1 枚に 1 つずつ書く。上の「形」の色の例のように、色で種類を分ける。</p>
+        <p>付箋をたくさん出したいときは、<span class="lt-ui">［作成］</span> パネルの <span class="lt-ui">［テンプレート］</span> → <span class="lt-ui">［ブレーンストーミング］</span> から始めてもよい。</p>
+      </li>
+      <li>
+        <h3>並べる</h3>
+        <p>左から右へ、問い → 仮説 → 要因 → データ → 結論 の順に置き、反論と応答はその下か右に置く（上の図と同じ）。</p>
+      </li>
+      <li>
+        <h3>つなぐ</h3>
+        <p>上のペンで、付箋どうしを矢印でつなぐ（ペンの設定で、線の端を矢印にできる）。線が交差しないように、付箋を並べ替える。</p>
+      </li>
+      <li>
+        <h3>確かめる</h3>
+        <p>下の「出す前に確かめる」の 4 つを、班で読み合わせる。</p>
+      </li>
+      <li>
+        <h3>PNG で書き出す</h3>
+        <p>右上の <span class="lt-ui">［設定］</span> を開き、ボードを画像（PNG）にエクスポートして保存する。</p>
+      </li>
+      <li>
+        <h3>出す</h3>
+        <p>ファイル名を次のようにして、班の代表 1 名が WebClass「第12回 CP4」に、ポスター（pptx）と一緒に出す。</p>
+        <p><span class="lt-file">データ処理12<span class="us">_</span>CP4<span class="us">_</span>ツリー<span class="us">_</span>[班番号].png</span></p>
+        <p class="lt-cap">例：3 班なら データ処理12<span class="us">_</span>CP4<span class="us">_</span>ツリー<span class="us">_</span>3.png</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="stack" id="check">
+    <h2>出す前に確かめる</h2>
+    <ul class="lt-check">
+      <li>仮説に、比べる相手が入っているか。</li>
+      <li>どの要因にも、データ（出典と年）が付いているか。</li>
+      <li>結論が、データで言える範囲に収まっているか（「〜の傾向がある」）。</li>
+      <li>反論と応答が 1 つ以上あるか。確かめられなかったこと（限界）を書いたか（ポスターの「反論と応答・限界」と同じ内容）。</li>
+    </ul>
+  </section>
+
+  <section class="stack" id="caution">
+    <h2>注意</h2>
+    <ul class="lt-list">
+      <li class="lt-warn"><b>名前や学籍番号は、付箋に書かない。</b>だれがどの係かは、付箋でなく進捗ボードに書く。</li>
+      <li>ツリーの中身は、ポスターと同じ筋にする。ツリーを直したら、ポスターの見出しと結論も合わせて直す。</li>
+    </ul>
+  </section>
+
+  <section class="stack" id="ref">
+    <h2>参考（Microsoft のサポートページ）</h2>
+    <ul class="lt-list">
+      <li><a href="https://support.microsoft.com/ja-jp/whiteboard/getting-started-with-microsoft-whiteboard" target="_blank" rel="noopener">Microsoft Whiteboard の概要</a>（ボードの作り方、［作成］パネル、［共有］、［設定］）</li>
+      <li><a href="https://support.microsoft.com/ja-jp/whiteboard/brainstorming-in-microsoft-whiteboard" target="_blank" rel="noopener">Microsoft Whiteboard でのブレーンストーミング</a>（付箋、テンプレート、PNG のエクスポート）</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>データ処理（2026年度 秋・金曜）第 12 回 班作業（CP4）「ロジックツリーを Whiteboard で作る」</span>
+    <span>ポスターの書き方は「ポスターの作り方（冬休み用）」のページにあります。</span>
+  </footer>
+</main>
+
+</body>
+</html>
