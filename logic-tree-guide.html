@@ -433,9 +433,11 @@ svg .k-c3 { fill: var(--c3); } svg .s-c3 { stroke: var(--c3); }
 /* 第 12 回 班作業（CP4）「ロジックツリーを Microsoft Whiteboard で作る」の案内ページ（2026-12-15、先生の依頼「md を学生に渡してもわかってもらえない。html としてサイトに」）。
    元は 授業資料2026/班活動キット/ロジックツリー_Whiteboard手順.md。md を直したら、このページも直す（逆も）。
    日付（第 12 回 1/15、CP4 の締切 1/20（水）23:59）は 授業資料2026/_tools/schedule.py から。
-   画面の表記は Microsoft のサポートページ（2026-12-15 に読んだ）で裏が取れた語だけ使う：
-   ［新しい Whiteboard の作成］、右上の［共有］、［作成］パネル、付箋、［テンプレート］>［ブレーンストーミング］、ペン（矢印を描く設定）、右上の［設定］から画像にエクスポート。
-   大学の Teams・Whiteboard の実画面では確かめていない（第 12 回の前に教室の PC で確かめる）。
+   2026-12-15 昼：先生の依頼「Teams で各班のページに Whiteboard のタブを先に作り、学生は書き込むだけに」で、Claude が 01班〜21班の各チャネルに
+   タブ「NN班 ロジックツリー」（見出し 6 つ・色分けした空の付箋 12 枚つき）を作った。手順 1〜4・6 はそのボードの実画面（Teams の中）で見た表記：
+   右下の［画面に合わせる］、画面の下のツールバー（付箋・ペン）、右上の歯車 →［エクスポート］（幅の狭い配置では右上の［⋮］）。
+   先生の画面では 03班〜21班が「非表示のチャネル」の下にあった（学生の画面は未確認）ので、手順 1 に開き方を書いた。
+   前の版の「班ごとのチャネルは無い」は誤り（班ごとの標準チャネルがある）。学生のアカウントで書けるか、［エクスポート］の先の PNG、ペンの矢印の設定は未確認。
    ツリーの例は架空（図書館）。第 11 回の病院の例（Menti の答えに近い）と、班のテーマ（テーマ候補一覧 T01〜T34）は使わない。 */
 .lt-note { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 6px; padding: 12px 16px; max-width: 40em; margin: 0; }
 .lt-note b { color: var(--accent); }
@@ -484,25 +486,25 @@ svg .k-c3 { fill: var(--c3); } svg .s-c3 { stroke: var(--c3); }
   </div>
 </header>
 
-<aside class="sidenav" id="sidenav" aria-label="メニュー"><div class="side-sec"><div class="side-h">ページ</div><a href="./">トップ（日程と一覧）</a><a href="w03-review.html?v=202612151035">第3回 復習</a><a href="w04-preview.html?v=202612151035">第4回 予習</a><a href="w04-review.html?v=202612151035">第4回 復習</a><a href="w05-preview.html?v=202612151035">第5回 予習</a><a href="w05-review.html?v=202612151035">第5回 復習</a><a href="w06-preview.html?v=202612151035">第6回 予習</a><a href="w06-review.html?v=202612151035">第6回 復習</a><a href="w07-preview.html?v=202612151035">第7回 予習</a><a href="w07-review.html?v=202612151035">第7回 復習</a><a href="w08-preview.html?v=202612151035">第8回 予習</a><a href="w08-review.html?v=202612151035">第8回 復習</a><a href="ai-hanron-guide.html?v=202612151035">AI に反論させて、データで応答する</a><a href="logic-tree-guide.html?v=202612151035" aria-current="page">ロジックツリーを Whiteboard で作る</a><a href="od-guide.html?v=202612151035">オンデマンド教材</a><a href="plateau-guide.html?v=202612151035">PLATEAU VIEW の使い方</a><a href="poster-guide.html?v=202612151035">ポスターの作り方（冬休み用）</a></div><div class="side-sec"><div class="side-h">このページ</div><a href="#shape" data-item="shape">形：左から右へ 6 つ</a><a href="#steps" data-item="steps">Whiteboard での手順</a><a href="#check" data-item="check">出す前に確かめる</a><a href="#caution" data-item="caution">注意</a><a href="#ref" data-item="ref">参考（Microsoft のサポートページ）</a></div></aside>
+<aside class="sidenav" id="sidenav" aria-label="メニュー"><div class="side-sec"><div class="side-h">ページ</div><a href="./">トップ（日程と一覧）</a><a href="w03-review.html?v=202612152142">第3回 復習</a><a href="w04-preview.html?v=202612152142">第4回 予習</a><a href="w04-review.html?v=202612152142">第4回 復習</a><a href="w05-preview.html?v=202612152142">第5回 予習</a><a href="w05-review.html?v=202612152142">第5回 復習</a><a href="w06-preview.html?v=202612152142">第6回 予習</a><a href="w06-review.html?v=202612152142">第6回 復習</a><a href="w07-preview.html?v=202612152142">第7回 予習</a><a href="w07-review.html?v=202612152142">第7回 復習</a><a href="w08-preview.html?v=202612152142">第8回 予習</a><a href="w08-review.html?v=202612152142">第8回 復習</a><a href="ai-hanron-guide.html?v=202612152142">AI に反論させて、データで応答する</a><a href="logic-tree-guide.html?v=202612152142" aria-current="page">ロジックツリーを Whiteboard で作る</a><a href="od-guide.html?v=202612152142">オンデマンド教材</a><a href="plateau-guide.html?v=202612152142">PLATEAU VIEW の使い方</a><a href="poster-guide.html?v=202612152142">ポスターの作り方（冬休み用）</a></div><div class="side-sec"><div class="side-h">このページ</div><a href="#shape" data-item="shape">形：左から右へ 6 つ</a><a href="#steps" data-item="steps">Whiteboard での手順</a><a href="#check" data-item="check">出す前に確かめる</a><a href="#caution" data-item="caution">注意</a><a href="#ref" data-item="ref">参考（Microsoft のサポートページ）</a></div></aside>
 <main class="page">
   <section class="intro">
     <h1>ロジックツリーを Microsoft Whiteboard で作る<span class="sub">第 12 回（1/15 金）の班作業・CP4</span></h1>
     <p class="prose">ロジックツリーは、班の話の筋を 1 本にするための図です。ポスターの横に置き、説明するときの地図にします。</p>
     <p class="lt-note">CP4 では、ポスター（pptx）と一緒に、このツリーを <b>PNG の画像</b> にして出します。班の代表 1 名が WebClass「第12回 CP4」へ（締切：<b>1/20（水）23:59</b>）。</p>
-    <div class="meta"><span>使うもの：Microsoft Whiteboard（大学の Microsoft アカウントで開く）</span><span>出すもの：ツリーの PNG 1 枚</span></div>
+    <div class="meta"><span>使うもの：Teams の班のチャネルのタブ「03班 ロジックツリー」など（Microsoft Whiteboard）</span><span>出すもの：ツリーの PNG 1 枚</span></div>
   </section>
 
   <section class="stack" id="shape">
     <h2>形：左から右へ 6 つ</h2>
-    <p class="prose">問い → 仮説 → 要因（2〜3 個）→ データ（出典）→ 結論 → 反論と応答。付箋の色で種類を分けます（色は例。班で決めてよい）。</p>
+    <p class="prose">問い → 仮説 → 要因（2〜3 個）→ データ（出典）→ 結論 → 反論と応答。付箋の色で種類を分けます（班のボードには、この色の付箋が置いてあります）。</p>
     <ul class="lt-parts">
-      <li class="blue"><b>問い</b><span>何を知りたいか。疑問の形で 1 文。</span><span class="c">付箋の色の例：青</span></li>
-      <li class="blue"><b>仮説</b><span>「A は B に比べて〜」の形。比べる相手を入れる。</span><span class="c">付箋の色の例：青</span></li>
-      <li class="violet"><b>要因</b><span>仮説を支える、または仮説と競合する理由を 2〜3 個。1 枚の付箋に 1 つ。</span><span class="c">付箋の色の例：紫</span></li>
-      <li class="gray"><b>データ（出典）</b><span>要因ごとに、どの統計のどの年の値で確かめたか。</span><span class="c">付箋の色の例：灰</span></li>
-      <li class="orange"><b>結論</b><span>確かめた結果。言い過ぎない（「〜の傾向がある」）。</span><span class="c">付箋の色の例：橙</span></li>
-      <li class="orange"><b>反論と応答</b><span>AI に出させた反論と、データでの応答。応答できなかったものは「限界」と書く。</span><span class="c">付箋の色の例：橙</span></li>
+      <li class="blue"><b>問い</b><span>何を知りたいか。疑問の形で 1 文。</span><span class="c">付箋の色：青</span></li>
+      <li class="blue"><b>仮説</b><span>「A は B に比べて〜」の形。比べる相手を入れる。</span><span class="c">付箋の色：青</span></li>
+      <li class="violet"><b>要因</b><span>仮説を支える、または仮説と競合する理由を 2〜3 個。1 枚の付箋に 1 つ。</span><span class="c">付箋の色：紫</span></li>
+      <li class="gray"><b>データ（出典）</b><span>要因ごとに、どの統計のどの年の値で確かめたか。</span><span class="c">付箋の色：灰</span></li>
+      <li class="orange"><b>結論</b><span>確かめた結果。言い過ぎない（「〜の傾向がある」）。</span><span class="c">付箋の色：橙</span></li>
+      <li class="orange"><b>反論と応答</b><span>AI に出させた反論と、データでの応答。応答できなかったものは「限界」と書く。</span><span class="c">付箋の色：橙</span></li>
     </ul>
 
     <figure class="lt-fig">
@@ -554,23 +556,23 @@ svg .k-c3 { fill: var(--c3); } svg .s-c3 { stroke: var(--c3); }
     <p class="lt-cap">画面の表記は版によって変わることがあります。見つからないときは、先生か TA に聞いてください。</p>
     <ol class="lt-steps">
       <li>
-        <h3>ボードを用意する（班で 1 枚）</h3>
-        <p>班の 1 人が、ブラウザーで <a href="https://whiteboard.office.com" target="_blank" rel="noopener">whiteboard.office.com</a> を開き、大学の Microsoft アカウントでサインインして、<span class="lt-ui">［新しい Whiteboard の作成］</span>を選ぶ。名前は「3班 ロジックツリー」のように班番号を入れる。</p>
-        <p>右上の <span class="lt-ui">［共有］</span> でリンクを作り、Teams の授業チャンネルの <b>自分の班のスレッド</b> に貼る。班のほかの人は、そのリンクから同じボードを開いて一緒に書く。</p>
-        <p class="lt-or"><b>別のやり方</b>：班の Teams のチャット（またはチャネル）があるなら、画面の上部の <span class="lt-ui">［＋］</span> を押して「ホワイトボード」を検索して足してもよい。</p>
+        <h3>ボードを開く（班で 1 枚、もう用意してある）</h3>
+        <p>Teams で <b>自分の班のチャネル</b>（例：03班）を開き、上に並ぶタブの <span class="lt-ui">03班 ロジックツリー</span> を選ぶ。ボードは先生が 21 班すべてに用意してあります。<b>新しいボードは作らない。</b></p>
+        <p>チャネルの一覧に班が見つからないときは、チームの <span class="lt-ui">非表示のチャネル</span> を開く。全体が見えないときは、右下の <span class="lt-ui">［画面に合わせる］</span> を押す。</p>
+        <p class="lt-or"><b>置いてあるもの</b>：6 つの見出しと、色分けした空の付箋（問い・仮説＝青 1 枚ずつ、要因＝紫 3 枚、データ＝灰 3 枚、結論＝橙 1 枚、反論と応答＝橙 2 枚）。</p>
       </li>
       <li>
-        <h3>付箋を置く</h3>
-        <p>左の <span class="lt-ui">［作成］</span> パネルから <b>付箋</b> を置き、1 枚に 1 つずつ書く。上の「形」の色の例のように、色で種類を分ける。</p>
-        <p>付箋をたくさん出したいときは、<span class="lt-ui">［作成］</span> パネルの <span class="lt-ui">［テンプレート］</span> → <span class="lt-ui">［ブレーンストーミング］</span> から始めてもよい。</p>
+        <h3>付箋に書く</h3>
+        <p>付箋を選んで文字を入れる。1 枚に 1 つずつ書く。</p>
+        <p>足りなければ、画面の下のツールバーの <b>付箋</b> のボタンから同じ色の付箋を足す。使わなかった付箋は、選んで消す。</p>
       </li>
       <li>
         <h3>並べる</h3>
-        <p>左から右へ、問い → 仮説 → 要因 → データ → 結論 の順に置き、反論と応答はその下か右に置く（上の図と同じ）。</p>
+        <p>付箋は、左から右へ 問い → 仮説 → 要因 → データ → 結論 → 反論と応答 の順に置いてある。つながりが分かるように、書きながら動かしてよい（上の図のように）。</p>
       </li>
       <li>
         <h3>つなぐ</h3>
-        <p>上のペンで、付箋どうしを矢印でつなぐ（ペンの設定で、線の端を矢印にできる）。線が交差しないように、付箋を並べ替える。</p>
+        <p>画面の下のツールバーの <b>ペン</b> で、付箋どうしを矢印でつなぐ（ペンの設定で、線の端を矢印にできる）。線が交差しないように、付箋を並べ替える。</p>
       </li>
       <li>
         <h3>確かめる</h3>
@@ -578,7 +580,8 @@ svg .k-c3 { fill: var(--c3); } svg .s-c3 { stroke: var(--c3); }
       </li>
       <li>
         <h3>PNG で書き出す</h3>
-        <p>右上の <span class="lt-ui">［設定］</span> を開き、ボードを画像（PNG）にエクスポートして保存する。</p>
+        <p>ボードの右上の <b>歯車</b>（設定）→ <span class="lt-ui">［エクスポート］</span> で、ボードを画像（PNG）にして保存する。</p>
+        <p>歯車が無いとき（画面の幅が狭いとき）は、右上の <span class="lt-ui">［⋮］</span> に同じメニューがある。</p>
       </li>
       <li>
         <h3>出す</h3>
